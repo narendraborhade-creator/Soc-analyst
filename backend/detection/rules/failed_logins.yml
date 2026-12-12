@@ -1,0 +1,13 @@
+title: Multiple failed logins
+id: 1003
+description: Repeated authentication failures
+level: medium
+detection:
+  selection:
+    rule.description: "Multiple failed logins"
+fields:
+  - data.srcip
+falsepositives: []
+tags:
+  - attack.bruteforce
+  - source.identity

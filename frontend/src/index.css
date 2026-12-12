@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-neon-dark text-neon-blue font-mono selection:bg-neon-blue selection:bg-opacity-30;
+    overflow-x: hidden;
+  }
+}

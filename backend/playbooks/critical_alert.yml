@@ -1,0 +1,23 @@
+id: critical_alert
+name: Critical alert response
+description: Enrich IP, isolate host, block source IP, create ticket, notify Slack
+requires_approval: true
+steps:
+  - id: enrich
+    action: enrich_ip
+    params: {}
+  - id: isolate
+    action: isolate_host
+    params:
+      host: "{{ ctx.host }}"
+  - id: block
+    action: block_ip
+    params:
+      ip: "{{ ctx.srcip }}"
+  - id: ticket
+    action: create_ticket
+    params:
+      title: "Critical alert {{ ctx.alert_id }} - {{ ctx.description }}"
+  - id: notify
+    action: notify_slack
+    params: {}

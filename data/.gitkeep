@@ -1,0 +1,2 @@
+# Drop Wazuh alerts.json here to feed the ingest pipeline.
+# Compose mounts this folder read-only at /data for the ingest service.

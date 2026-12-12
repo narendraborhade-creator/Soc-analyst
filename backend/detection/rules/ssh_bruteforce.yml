@@ -1,0 +1,14 @@
+title: SSH brute-force attempts
+id: 1001
+description: Multiple failed SSH logins from a single source
+level: high
+detection:
+  selection:
+    rule.description: "Repeated SSH brute-force attempts"
+fields:
+  - data.srcip
+falsepositives:
+  - data.srcip=10.0.0.0/8
+tags:
+  - attack.bruteforce
+  - source.ssh

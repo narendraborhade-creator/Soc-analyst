@@ -1,0 +1,2 @@
+# Drop Sigma-style YAML detection rules here.
+# Example rule: detection/rules/ssh_bruteforce.yml

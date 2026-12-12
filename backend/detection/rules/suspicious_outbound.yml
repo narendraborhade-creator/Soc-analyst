@@ -1,0 +1,13 @@
+title: Suspicious outbound connection
+id: 1002
+description: Outbound connection to known-bad external IP
+level: critical
+detection:
+  selection:
+    rule.description: "Suspicious outbound connection"
+fields:
+  - data.dstip
+falsepositives: []
+tags:
+  - attack.c2
+  - source.network

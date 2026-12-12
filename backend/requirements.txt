@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+opensearch-py
+pydantic-settings
+pyyaml
+neo4j
+scikit-learn
+numpy

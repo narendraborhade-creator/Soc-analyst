@@ -1,0 +1,8 @@
+id: low_triage
+name: Low-severity triage
+description: Enrich indicator only, no disruptive actions
+requires_approval: false
+steps:
+  - id: enrich
+    action: enrich_ip
+    params: {}
