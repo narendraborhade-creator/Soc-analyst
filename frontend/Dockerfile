@@ -2,8 +2,9 @@ FROM node:20-alpine
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm install && npm install -g serve
 
 COPY . .
 RUN npm run build
-CMD ["npm", "run", "preview", "--", "--host", "--port", "5173"]
+RUN cp static.html dist/index.html
+CMD ["serve", "-s", "dist", "-l", "5173"]

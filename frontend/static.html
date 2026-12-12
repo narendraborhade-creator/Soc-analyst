@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOC Platform — Neon</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --neon-blue: #00f3ff;
+      --neon-cyan: #00bcd4;
+      --neon-dark: #050a14;
+      --neon-panel: #0a1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--neon-dark);
+      color: var(--neon-blue);
+      overflow-x: hidden;
+    }
+    a { color: var(--neon-blue); text-decoration: none; }
+    .bg-layer {
+      position: fixed; inset: 0; z: -1;
+      background: linear-gradient(135deg, var(--neon-dark), var(--neon-panel));
+    }
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5rem; border-bottom: 1px solid rgba(0,243,255,0.2);
+      background: rgba(5,10,20,0.8); backdrop-filter: blur(8px);
+    }
+    .logo { display: flex; align-items: center; gap: 0.5rem; }
+    .dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); animation: pulse 2s infinite; }
+    .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.1em; color: var(--neon-blue); }
+    nav { display: flex; gap: 0.75rem; }
+    nav button {
+      background: transparent; border: 1px solid transparent; color: rgba(0,243,255,0.7);
+      padding: 0.25rem 0.75rem; border-radius: 0.375rem; font-family: inherit; font-size: 0.75rem;
+      cursor: pointer; text-transform: uppercase;
+    }
+    nav button.active { border-color: var(--neon-blue); background: rgba(0,243,255,0.1); }
+    nav button.filter-btn { font-size: 0.7rem; padding: 0.125rem 0.5rem; }
+    main { position: relative; z-index: 10; padding: 2rem; max-width: 80rem; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 1024px) { main { grid-template-columns: repeat(12, 1fr); } }
+    .col-full { grid-column: 1 / -1; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    @media (min-width: 768px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card {
+      border: 1px solid rgba(0,243,255,0.2); border-radius: 0.5rem; padding: 1rem;
+      background: rgba(10,17,32,0.5); backdrop-filter: blur(4px);
+    }
+    .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(0,243,255,0.6); margin-bottom: 0.25rem; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--neon-blue); }
+    .section { grid-column: 1 / -1; }
+    @media (min-width: 1024px) { .section { grid-column: 1 / -1; } }
+    h2 { font-size: 1.125rem; font-weight: 700; color: var(--neon-blue); margin-bottom: 1rem; }
+    .controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; gap: 0.5rem; flex-wrap: wrap; }
+    .loading { color: rgba(0,243,255,0.6); font-size: 0.75rem; }
+    .alert-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .alert-card {
+      border: 1px solid rgba(0,243,255,0.2); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.5rem;
+      background: rgba(10,17,32,0.5); backdrop-filter: blur(4px);
+    }
+    .alert-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.25rem; }
+    .sev { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .sev.critical { color: #ef4444; } .sev.high { color: #f97316; } .sev.medium { color: #f59e0b; } .sev.low { color: var(--neon-blue); }
+    .sev-bg { border-radius: 0.25rem; padding: 0.125rem 0.5rem; }
+    .meta { font-size: 0.7rem; color: rgba(0,243,255,0.6); }
+    .alert-title { font-size: 0.875rem; font-weight: 700; color: var(--neon-blue); margin-bottom: 0.25rem; }
+    .alert-meta { display: flex; gap: 1rem; font-size: 0.7rem; color: var(--neon-cyan); margin-bottom: 0.25rem; }
+    .detection-tags { display: flex; gap: 0.25rem; margin-bottom: 0.25rem; flex-wrap: wrap; }
+    .detection-tag {
+      font-size: 0.65rem; padding: 0.125rem 0.5rem; border: 1px solid rgba(0,243,255,0.4);
+      border-radius: 0.25rem; color: var(--neon-blue); background: rgba(0,243,255,0.1);
+    }
+    .full-log { font-size: 0.65rem; color: rgba(0,243,255,0.5); font-family: inherit; white-space: pre-wrap; margin-top: 0.25rem; }
+    .empty { text-align: center; padding: 2rem; color: rgba(0,243,255,0.5); font-size: 0.875rem; border: 1px dashed rgba(0,243,255,0.3); border-radius: 0.5rem; background: rgba(10,17,32,0.3); }
+    .form-group { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 200px; padding: 0.5rem 0.75rem; border: 1px solid rgba(0,243,255,0.3);
+      border-radius: 0.375rem; background: rgba(0,0,0,0.4); color: var(--neon-blue); font-family: inherit; font-size: 0.875rem;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--neon-blue); }
+    button {
+      padding: 0.5rem 1rem; border: 1px solid var(--neon-blue); border-radius: 0.375rem;
+      background: rgba(0,243,255,0.1); color: var(--neon-blue); font-family: inherit; font-size: 0.875rem;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(0,243,255,0.2); }
+    button.secondary { border-color: transparent; background: rgba(0,243,255,0.05); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th { text-align: left; color: rgba(0,243,255,0.6); padding: 0.5rem; border-bottom: 1px solid rgba(0,243,255,0.2); }
+    td { padding: 0.5rem; border-bottom: 1px solid rgba(0,243,255,0.1); }
+    canvas { width: 100%; height: 24rem; background: var(--neon-dark); border-radius: 0.5rem; border: 1px solid rgba(0,243,255,0.2); }
+    @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <header>
+    <div class="logo">
+      <div class="dot"></div>
+      <div class="brand">SOC&nbsp;CORE</div>
+    </div>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <div class="col-full section">
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="col-full section" id="alerts-view"></div>
+    <div class="col-full section" id="cases-view" style="display:none;"></div>
+    <div class="col-full section" id="intel-view" style="display:none;"></div>
+    <div class="col-full section" id="graph-view" style="display:none;"></div>
+    <div class="col-full section" id="playbooks-view" style="display:none;"></div>
+  </main>
+  <script>
+    const API = '/api';
+    let alerts = [];
+    let view = 'alerts';
+    let filter = 'all';
+
+    const navEl = document.getElementById('nav');
+    const views = {
+      alerts: document.getElementById('alerts-view'),
+      cases: document.getElementById('cases-view'),
+      intel: document.getElementById('intel-view'),
+      graph: document.getElementById('graph-view'),
+      playbooks: document.getElementById('playbooks-view'),
+    };
+
+    function setView(v) {
+      view = v;
+      Object.entries(views).forEach(([key, el]) => { el.style.display = key === v ? 'block' : 'none'; });
+      renderNav();
+      render();
+    }
+
+    function renderNav() {
+      const pages = ['alerts','cases','intel','graph','playbooks'];
+      navEl.innerHTML = pages.map(p =>
+        `<button class="${view===p?'active':''}" onclick="setView('${p}')">${p.toUpperCase()}</button>`
+      ).join('');
+      if (view === 'alerts') {
+        const filters = ['all','critical','high','medium','low'];
+        navEl.innerHTML += filters.map(f =>
+          `<button class="filter-btn ${filter===f?'active':''}" onclick="setFilter('${f}')">${f.toUpperCase()}</button>`
+        ).join('');
+      }
+    }
+
+    function setFilter(f) { filter = f; render(); }
+
+    async function loadAlerts() {
+      try {
+        const res = await fetch(`${API}/alerts?limit=100`);
+        const data = await res.json();
+        alerts = data.alerts || [];
+      } catch (e) {
+        alerts = [];
+      }
+      render();
+    }
+
+    function sevColor(s) { return { critical:'#ef4444', high:'#f97316', medium:'#f59e0b', low:varBlue() }[s] || varBlue(); }
+    function varBlue() { return 'var(--neon-blue)'; }
+
+    function render() {
+      const statsEl = document.getElementById('stats');
+      const counts = { critical:0, high:0, medium:0, low:0 };
+      alerts.forEach(a => { const s = (a.severity||'low').toLowerCase(); if (counts[s]!==undefined) counts[s]++; });
+      statsEl.innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value">${alerts.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-value" style="color:#ef4444">${counts.critical}</div></div>
+        <div class="stat-card"><div class="stat-label">High</div><div class="stat-value" style="color:#f97316">${counts.high}</div></div>
+        <div class="stat-card"><div class="stat-label">Medium</div><div class="stat-value" style="color:#f59e0b">${counts.medium}</div></div>
+        <div class="stat-card"><div class="stat-label">Low</div><div class="stat-value" style="color:var(--neon-blue)">${counts.low}</div></div>
+      `;
+
+      const filtered = filter === 'all' ? alerts : alerts.filter(a => (a.severity||'').toLowerCase() === filter);
+      const alertsEl = document.getElementById('alerts-view');
+      if (filtered.length === 0) {
+        alertsEl.innerHTML = '<div class="empty">No alerts yet.</div>';
+      } else {
+        alertsEl.innerHTML = `
+          <h2>Active alerts</h2>
+          <div class="alert-list">
+            ${filtered.map(a => renderAlertCard(a)).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function renderAlertCard(a) {
+      const sev = (a.severity||'low').toLowerCase();
+      const rule = a.rule || {};
+      const agent = a.agent || {};
+      const ts = a['@timestamp'] ? new Date(a['@timestamp']).toLocaleString() : '';
+      const score = Math.round((a.ml_triage_score||a.triage_score||0)*10)/10;
+      const detections = (a.detection||[]).map(d => `<span class="detection-tag">${escapeHtml(d)}</span>`).join('');
+      const log = a.full_log ? `<div class="full-log">${escapeHtml(a.full_log)}</div>` : '';
+      return `
+        <article class="alert-card">
+          <div class="alert-header">
+            <span class="sev ${sev}" style="color:var(--neon-blue)">${sev}</span>
+            <span class="meta">${ts}</span>
+          </div>
+          <div class="alert-title">${escapeHtml(rule.description||a.title||'Untitled alert')}</div>
+          <div class="alert-meta">
+            <span>source: ${escapeHtml(a.source||'')}</span>
+            <span>agent: ${escapeHtml(agent.name||'n/a')}</span>
+            <span>rule: ${escapeHtml(rule.id||'n/a')}</span>
+            <span>ML: ${score}/100</span>
+          </div>
+          ${detections ? `<div class="detection-tags">${detections}</div>` : ''}
+          ${log}
+        </article>
+      `;
+    }
+
+    function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+    async function loadCases() {
+      try {
+        const res = await fetch(`${API}/cases`);
+        const data = await res.json();
+        const el = document.getElementById('cases-view');
+        el.innerHTML = '<h2>Cases</h2>' + (data.length ? `
+          <table>
+            <thead><tr><th>Title</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>${data.map(c => `<tr><td>${escapeHtml(c.title)}</td><td>${escapeHtml(c.status)}</td><td>${new Date(c.created_at).toLocaleString()}</td></tr>`).join('')}</tbody>
+          </table>
+        ` : '<div class="empty">No cases yet.</div>');
+      } catch (e) {
+        document.getElementById('cases-view').innerHTML = '<h2>Cases</h2><div class="empty">Failed to load.</div>';
+      }
+    }
+
+    async function loadPlaybooks() {
+      try {
+        const res = await fetch(`${API}/playbooks`);
+        const data = await res.json();
+        const el = document.getElementById('playbooks-view');
+        el.innerHTML = '<h2>Playbooks</h2>' + (data.length ? `
+          <div class="alert-list">
+            ${data.map(pb => `
+              <div class="alert-card">
+                <div class="alert-title">${escapeHtml(pb.name)}</div>
+                <div class="meta">${escapeHtml(pb.description||'')}</div>
+                <button onclick="runPlaybook('${pb.id}')">Run</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<div class="empty">No playbooks defined.</div>');
+      } catch (e) {
+        document.getElementById('playbooks-view').innerHTML = '<h2>Playbooks</h2><div class="empty">Failed to load.</div>';
+      }
+    }
+
+    async function runPlaybook(id) {
+      const alertId = prompt('Alert ID to run against (or leave blank):');
+      try {
+        const res = await fetch(`${API}/playbooks/${id}/run?auto_approve=false`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({alert_id: alertId ? Number(alertId) : null, description: 'Run'})
+        });
+        const data = await res.json();
+        alert('Playbook results: ' + JSON.stringify(data.results, null, 2));
+      } catch (e) {
+        alert('Playbook run failed.');
+      }
+    }
+
+    async function loadIntel() {
+      const el = document.getElementById('intel-view');
+      el.innerHTML = `
+        <h2>Threat Intel</h2>
+        <div class="form-group">
+          <input type="text" id="intel-ip" placeholder="IP address" />
+          <button onclick="checkIntel()">Enrich</button>
+        </div>
+        <div id="intel-result"></div>
+        <div style="font-size:0.7rem;color:rgba(0,243,255,0.5);margin-top:1rem;">Free sources: AlienVault OTX · AbuseIPDB · VirusTotal. Add API keys to backend/.env.</div>
+      `;
+    }
+
+    async function checkIntel() {
+      const ip = document.getElementById('intel-ip').value.trim();
+      if (!ip) return;
+      const resultEl = document.getElementById('intel-result');
+      resultEl.innerHTML = '<div class="loading">enriching…</div>';
+      try {
+        const res = await fetch(`${API}/intel/ip/${encodeURIComponent(ip)}`);
+        const data = await res.json();
+        resultEl.innerHTML = `
+          <div class="alert-card">
+            <div class="alert-title">Intel for ${escapeHtml(data.indicator||ip)}</div>
+            <div class="meta">Score: ${data.score||0}/100</div>
+            ${data.error ? `<div style="color:#ef4444;font-size:0.7rem">${escapeHtml(data.error)}</div>` : ''}
+            ${data.sources ? `<pre style="font-size:0.7rem;margin-top:0.5rem">${JSON.stringify(data.sources,null,2)}</pre>` : ''}
+          </div>
+        `;
+      } catch (e) {
+        resultEl.innerHTML = '<div style="color:#ef4444;font-size:0.7rem">Lookup failed.</div>';
+      }
+    }
+
+    function loadGraph() {
+      const el = document.getElementById('graph-view');
+      el.innerHTML = `
+        <h2>Graph Investigation</h2>
+        <div class="form-group">
+          <input type="text" id="graph-root" placeholder="Entity value (IP, domain, user…)" />
+          <button onclick="checkGraph()">Pivot</button>
+        </div>
+        <canvas id="graph-canvas"></canvas>
+        <div style="font-size:0.7rem;color:rgba(0,243,255,0.5);margin-top:0.5rem;">Enter an entity and press Pivot to explore the graph (Neo4j backend).</div>
+      `;
+    }
+
+    async function checkGraph() {
+      const root = document.getElementById('graph-root').value.trim();
+      if (!root) return;
+      const canvas = document.getElementById('graph-canvas');
+      canvas.innerHTML = '<div style="text-align:center;padding:2rem;color:rgba(0,243,255,0.5)">Loading graph…</div>';
+      try {
+        const res = await fetch(`${API}/graph/neighborhood/${encodeURIComponent(root)}?hops=2`);
+        const data = await res.json();
+        if (data.error) {
+          canvas.innerHTML = `<div style="color:#ef4444;font-size:0.7rem">${escapeHtml(data.error)}</div>`;
+        } else {
+          const nodes = data.nodes||[];
+          const links = data.relationships||[];
+          canvas.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--neon-blue)">${nodes.length} entities · ${links.length} links</div>`;
+        }
+      } catch (e) {
+        canvas.innerHTML = '<div style="color:#ef4444;font-size:0.7rem">Graph lookup failed.</div>';
+      }
+    }
+
+    // Init
+    setView('alerts');
+    loadAlerts();
+    loadCases();
+    loadPlaybooks();
+    loadIntel();
+    loadGraph();
+  </script>
+</body>
+</html>
