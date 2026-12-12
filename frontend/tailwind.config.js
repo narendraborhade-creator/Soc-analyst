@@ -15,7 +15,7 @@ export default {
         mono: ["'JetBrains Mono'", "monospace"],
       },
       animation: {
-        pulse-neon: "pulse-neon 2s infinite",
+        "pulse-neon": "pulse-neon 2s infinite",
       },
       keyframes: {
         "pulse-neon": {

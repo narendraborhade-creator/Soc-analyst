@@ -6,3 +6,5 @@ pyyaml
 neo4j
 scikit-learn
 numpy
+sqlalchemy
+psycopg2-binary
