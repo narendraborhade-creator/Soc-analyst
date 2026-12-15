@@ -45,17 +45,21 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped
     ports:
       - "8000:8000"
+    env_file:
+      - ./backend/.env
     environment:
       DATABASE_URL: postgresql+psycopg2://soc:soc@postgres:5432/socdb
       OPENSEARCH_URL: http://opensearch:9200
-      OTX_API_KEY: ${OTX_API_KEY:-}
-      ABUSEIPDB_API_KEY: ${ABUSEIPDB_API_KEY:-}
-      VIRUSTOTAL_API_KEY: ${VIRUSTOTAL_API_KEY:-}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: password
     depends_on:
       - postgres
       - opensearch
+      - neo4j
 
   ingest:
     build: ./backend

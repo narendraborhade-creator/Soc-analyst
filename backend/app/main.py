@@ -17,17 +17,20 @@ from .ml.triage import get_model
 from .ingest.ingest import ALERTS_INDEX, client as os_client, ensure_index, index_alert, parse_wazuh_line
 from .ingest.syslog import start_syslog_listener
 from .playbooks.engine import get_playbooks, run_playbook
-from .playbooks.models import Base as PlaybookBase
+from .playbooks.models import Base as PlaybookBase, PlaybookRun
 
 # Create tables on startup (dev). In prod use Alembic migrations.
-Base.metadata.create_all(bind=engine)
-PlaybookBase.metadata.create_all(bind=engine)
+try:
+    Base.metadata.create_all(bind=engine)
+    PlaybookBase.metadata.create_all(bind=engine)
+except Exception:
+    pass
 
 app = FastAPI(title="SOC Analyst Platform")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -44,6 +47,11 @@ def get_db() -> Generator[Session, None, None]:
 
 @app.on_event("startup")
 def startup() -> None:
+    try:
+        Base.metadata.create_all(bind=engine)
+        PlaybookBase.metadata.create_all(bind=engine)
+    except Exception:
+        pass
     ensure_index()
     try:
         get_graph().ensure_constraints()
@@ -155,7 +163,7 @@ def get_case(case_id: int, db: Session = Depends(get_db)):
         "id": case.id,
         "title": case.title,
         "status": case.status,
-        "created_at": str(c.created_at),
+        "created_at": str(case.created_at),
         "alerts": [
             {
                 "id": a.id,

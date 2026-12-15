@@ -20,13 +20,18 @@ export default function GraphView() {
 
   useEffect(() => {
     if (!canvasRef.current || !graph) return;
-    const width = canvasRef.current.clientWidth;
-    const height = canvasRef.current.clientHeight;
+    const width = canvasRef.current.clientWidth || 600;
+    const height = canvasRef.current.clientHeight || 384;
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x050a14, 0.02);
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.set(0, 0, 12);
-    const renderer = new THREE.WebGLRenderer({ canvas: canvasRef.current, antialias: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvasRef.current, antialias: true });
+    } catch {
+      return;
+    }
     renderer.setSize(width, height);
     renderer.setPixelRatio(window.devicePixelRatio);
 
@@ -61,14 +66,16 @@ export default function GraphView() {
       group.add(line);
     });
 
+    let animId;
     const animate = () => {
       group.rotation.y += 0.005;
       renderer.render(scene, camera);
-      requestAnimationFrame(animate);
+      animId = requestAnimationFrame(animate);
     };
     animate();
 
     return () => {
+      cancelAnimationFrame(animId);
       renderer.dispose();
     };
   }, [canvasRef, graph]);
@@ -112,6 +119,10 @@ export default function GraphView() {
               {graph.nodes.length} entities · {graph.relationships.length} links
             </div>
           </>
+        ) : graph && !graph.error ? (
+          <div className="flex h-full items-center justify-center text-xs text-neon-blue/50">
+            No graph entities found for &ldquo;{graph.root}&rdquo;.
+          </div>
         ) : (
           <div className="flex h-full items-center justify-center text-xs text-neon-blue/50">
             Enter an entity and press Pivot to explore the graph

@@ -7,7 +7,11 @@ export default function Cases() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get("/api/cases").then((r) => { setCases(r.data || []); setLoading(false); });
+    axios
+      .get("/api/cases")
+      .then((r) => setCases(r.data || []))
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const createCase = async () => {
