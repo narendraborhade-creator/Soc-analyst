@@ -70,8 +70,11 @@ class GraphService:
         entities = GraphService._extract_entities(alert)
         for etype, value in entities:
             tx.run(
-                "MERGE (e:Entity {type: $type, value: $value}) "
-                "MERGE (a:Alert {id: $aid})-[:MENTIONS]->(e)",
+                "MERGE (e:Entity {value: $value}) "
+                "ON CREATE SET e.type = $type "
+                "WITH e "
+                "MATCH (a:Alert {id: $aid}) "
+                "MERGE (a)-[:MENTIONS]->(e)",
                 type=etype,
                 value=value,
                 aid=alert_id,
@@ -79,7 +82,9 @@ class GraphService:
         if case_id is not None:
             tx.run(
                 "MERGE (c:Case {id: $cid}) "
-                "MERGE (a:Alert {id: $aid})-[:IN_CASE]->(c)",
+                "WITH c "
+                "MATCH (a:Alert {id: $aid}) "
+                "MERGE (a)-[:IN_CASE]->(c)",
                 cid=case_id,
                 aid=alert_id,
             )
@@ -115,7 +120,8 @@ class GraphService:
             nodes = [{"type": r["type"], "value": r["value"]} for r in result]
             rels = []
             for node in nodes:
-                rels.append({"source": value, "target": node["value"], "label": "related"})
+                if node["value"] != value:
+                    rels.append({"source": value, "target": node["value"], "label": "related"})
             return {"root": value, "nodes": nodes, "relationships": rels}
 
     def shortest_path(self, src: str, dst: str) -> dict[str, Any] | None:
@@ -147,10 +153,21 @@ class GraphService:
             found.append(("ip", ip))
         for m in cls.USER_RE.finditer(text):
             found.append(("user", m.group(1)))
+        for top_ip_key in ("srcip", "dstip"):
+            if alert.get(top_ip_key):
+                found.append(("ip", str(alert[top_ip_key])))
+        agent = alert.get("agent") or {}
+        if isinstance(agent, dict) and agent.get("name"):
+            found.append(("host", str(agent["name"])))
         data = alert.get("data") or {}
         for key in ("srcip", "dstip", "user", "username", "host", "hostname"):
             if data.get(key):
-                etype = "host" if key in ("host", "hostname") else key
+                if key in ("srcip", "dstip"):
+                    etype = "ip"
+                elif key in ("user", "username"):
+                    etype = "user"
+                else:
+                    etype = "host"
                 found.append((etype, str(data[key])))
         # de-dup preserving order
         seen = set()

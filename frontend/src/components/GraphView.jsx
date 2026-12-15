@@ -101,6 +101,7 @@ export default function GraphView() {
           placeholder="Entity value (IP, domain, user…)"
           value={root}
           onChange={(e) => setRoot(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && lookup()}
         />
         <button
           onClick={lookup}

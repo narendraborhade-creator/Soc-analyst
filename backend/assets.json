@@ -1,0 +1,68 @@
+{
+  "assets": [
+    {
+      "cidr": "10.0.0.10/32",
+      "name": "web-01",
+      "role": "Public-facing Web / SSH Server",
+      "zone": "prod-dmz",
+      "owner": "infra-team",
+      "criticality": "critical"
+    },
+    {
+      "cidr": "10.0.0.20/32",
+      "name": "web-02",
+      "role": "Application Server",
+      "zone": "prod-dmz",
+      "owner": "infra-team",
+      "criticality": "high"
+    },
+    {
+      "cidr": "10.0.0.30/32",
+      "name": "idp-01",
+      "role": "Identity Provider / Auth Server",
+      "zone": "identity",
+      "owner": "iam-team",
+      "criticality": "critical"
+    },
+    {
+      "cidr": "192.168.1.50/32",
+      "name": "ws-jdoe",
+      "role": "User Workstation (jdoe)",
+      "zone": "corporate-lan",
+      "owner": "jdoe",
+      "criticality": "medium"
+    },
+    {
+      "cidr": "192.168.56.0/24",
+      "name": "VirtualBox Host-Only Lab",
+      "role": "Local Host-Only Adapter Subnet",
+      "zone": "local-lab",
+      "owner": "local-admin",
+      "criticality": "low"
+    },
+    {
+      "cidr": "192.168.0.0/16",
+      "name": "Private LAN (RFC1918)",
+      "role": "Internal Local Network",
+      "zone": "lan",
+      "owner": "network-ops",
+      "criticality": "medium"
+    },
+    {
+      "cidr": "10.0.0.0/8",
+      "name": "Internal Infrastructure (RFC1918)",
+      "role": "Private Server Network",
+      "zone": "internal",
+      "owner": "infra-team",
+      "criticality": "high"
+    },
+    {
+      "cidr": "172.16.0.0/12",
+      "name": "Container / Private Bridge (RFC1918)",
+      "role": "Docker / Internal Services",
+      "zone": "containers",
+      "owner": "platform-ops",
+      "criticality": "medium"
+    }
+  ]
+}
